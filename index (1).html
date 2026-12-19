@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueueFair – Queue justice and fairness in public service queues</title>
+<meta name="description" content="QueueFair is a prototype digital queue assistant for public services: choose a service, check documents, get a token, track your wait and know your counter. Aligned with SDG 16.">
+<style>
+:root{
+  --bg:#080f1e; --panel:#111c30; --panel2:#1a2942; --text:#f2f5fa; --muted:#9aa8bf;
+  --teal:#2bd9c1; --lime:#c3f35c; --amber:#ffb454; --coral:#ff6b73; --blue:#5b9bff;
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;font-size:1.05rem}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+header.nav{position:sticky;top:0;z-index:5;background:rgba(8,15,30,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
+.logo{font-weight:800;letter-spacing:.04em;text-decoration:none;color:var(--text)}
+.logo span{color:var(--lime)}
+.nav ul{list-style:none;display:flex;gap:1.2rem;padding:0;flex-wrap:wrap}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem}
+.nav ul a:hover{color:var(--text)}
+h1,h2,h3{line-height:1.15}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:800;letter-spacing:.01em}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:.6rem}
+h3{font-size:1.1rem;margin-bottom:.4rem}
+.lead{color:var(--muted);max-width:60ch}
+section{padding:4.5rem 0}
+.hero{padding:4rem 0 3rem}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center}
+.tagline{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;color:var(--lime);margin:.8rem 0 1rem}
+.badge{display:inline-block;color:var(--teal);font-weight:700;font-size:.9rem;margin-bottom:1rem}
+.intro{background:var(--panel);border-radius:14px;padding:1rem 1.2rem;margin-top:1.5rem;max-width:56ch}
+.intro b{color:var(--teal)}
+.cards{display:grid;gap:1rem;margin-top:1.8rem}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+.c2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border-radius:14px;padding:1.2rem 1.3rem;border-left:5px solid var(--teal)}
+.card p,.card li{color:var(--muted);font-size:.98rem}
+.card ul{padding-left:1.1rem}
+.k-lime{border-color:var(--lime)}.k-amber{border-color:var(--amber)}.k-coral{border-color:var(--coral)}.k-blue{border-color:var(--blue)}
+.callout{background:var(--panel2);border-radius:16px;padding:1.5rem 1.6rem;margin-top:1.8rem}
+.callout small{color:var(--teal);font-weight:700;display:block;margin-bottom:.4rem}
+.callout p{font-size:1.25rem;font-weight:700}
+.note{color:var(--muted);font-style:italic;font-size:.9rem;margin-top:1rem}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1.8rem;counter-reset:s}
+.steps li{background:var(--panel);border-radius:14px;padding:1.1rem;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-size:1.8rem;font-weight:800;color:var(--teal)}
+.steps li:last-child::before{color:var(--lime)}
+.steps p{color:var(--muted);font-size:.93rem}
+.rule{background:var(--panel2);border-radius:14px;padding:1.1rem 1.3rem;margin-top:1.2rem}
+.rule b{color:var(--lime)}
+/* demo */
+.demo{background:var(--panel);border-radius:26px;padding:1.4rem;border:1px solid var(--panel2)}
+.demo h2{font-size:1.3rem;margin-bottom:.2rem}
+.demo .sub{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.opts{display:grid;gap:.6rem}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel2);border-radius:12px;padding:.75rem 1rem;border:2px solid transparent;display:block}
+.opt b{color:var(--teal);display:block}
+.opt span{color:var(--muted);font-size:.88rem}
+.opt[aria-pressed=true]{border-color:var(--lime)}
+.opt:hover{border-color:var(--teal)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;display:block;width:100%;background:var(--teal);color:#06231f;font-weight:800;border-radius:12px;padding:.85rem 1rem;margin-top:1rem}
+.btn:hover{background:#4aeed8}
+.btn.alt{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.check{margin-top:1rem;background:var(--panel2);border-radius:12px;padding:.8rem 1rem}
+.check h3{font-size:.95rem;color:var(--lime)}
+.check label{display:flex;gap:.6rem;align-items:center;color:var(--text);font-size:.95rem;padding:.2rem 0;cursor:pointer}
+.token{text-align:center}
+.token .no{font-size:3rem;font-weight:800;color:var(--lime);line-height:1.1}
+.stat{background:var(--panel2);border-radius:12px;padding:.9rem;margin:.8rem 0}
+.stat b{font-size:1.15rem}
+.stat .est{display:block;color:var(--teal);font-size:1.7rem;font-weight:800}
+.hidden{display:none}
+.msg{color:var(--lime);font-weight:700;min-height:1.5em;margin-top:.5rem}
+.small{font-size:.82rem;color:var(--muted);margin-top:.8rem;font-style:italic}
+.oneline p{font-size:clamp(1.4rem,3.4vw,2rem);font-weight:800;line-height:1.35}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:1rem;margin-top:1.8rem}
+.split .card{border-left:none}
+.next li{margin:.5rem 0;color:var(--text)}
+.next b{color:var(--teal)}
+footer{border-top:1px solid var(--panel2);padding:2rem 0;color:var(--muted);font-size:.9rem}
+footer strong{color:var(--lime)}
+.sel{width:100%;margin-top:.4rem;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:12px;padding:.7rem;font:inherit}
+.sel:focus-visible{border-color:var(--lime)}
+.lbl{display:block;color:var(--muted);font-size:.85rem;margin-top:.9rem}
+.help{color:var(--muted);font-size:.88rem;margin-top:.7rem}
+.help button{all:unset;color:var(--teal);text-decoration:underline;cursor:pointer}
+.alert{background:var(--lime);color:#14200a;font-weight:800;border-radius:12px;padding:.7rem;margin-top:.8rem}
+.log{list-style:none;padding:0;text-align:left;font-size:.85rem;color:var(--muted);margin-top:.4rem}
+.log li{padding:.3rem 0;border-bottom:1px solid var(--panel2)}
+.log time{color:var(--teal);margin-right:.5rem}
+.serving{color:var(--muted);font-size:.9rem}
+.serving b{color:var(--lime)}
+.rule ol{margin:.6rem 0 0 1.2rem;color:var(--muted);font-size:.95rem}
+@media (max-width:900px){
+  .hero-grid,.split{grid-template-columns:1fr}
+  .c3,.c4,.c2{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .c3,.c4,.c2,.steps{grid-template-columns:1fr}
+  .nav ul{display:none}
+  section{padding:3rem 0}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">QUEUE<span>FAIR</span></a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#effects">Effects</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#benefits">Benefits</a></li>
+      <li><a href="#next">Next steps</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="badge">SDG 16 · Digital public services</p>
+      <h1>QueueFair</h1>
+      <p class="tagline">Queue justice and fairness in public service queues</p>
+      <p class="lead">A simple digital queue assistant that makes public-service visits clearer, fairer and less stressful.</p>
+      <div class="intro"><b>Introduction.</b> Choose a service, receive a token, track your estimated wait, check required documents and know the assigned staff member.</div>
+      <p class="note">Prototype proposal · First-year CSE</p>
+    </div>
+
+    <div class="demo" id="demo" aria-live="polite">
+      <h2>Try the prototype</h2>
+      <p class="sub">Sample data only. Pick a service to see how a visit would work.</p>
+
+      <div id="stepPick">
+        <div class="opts" role="group" aria-label="Choose a service">
+          <button class="opt" data-s="Certificate" aria-pressed="false"><b>Certificate</b><span>Birth / community / income</span></button>
+          <button class="opt" data-s="Bill payment" aria-pressed="false"><b>Bill payment</b><span>Water / electricity</span></button>
+          <button class="opt" data-s="Application" aria-pressed="false"><b>Application</b><span>Submit or track request</span></button>
+          <button class="opt" data-s="Enquiry" aria-pressed="false"><b>Enquiry</b><span>Ask about a process</span></button>
+          <button class="opt" data-s="Driving licence" aria-pressed="false"><b>Driving licence</b><span>New or renewal</span></button>
+        </div>
+        <div class="check hidden" id="checklist"><h3>Bring these documents</h3><div id="docs"></div></div>
+        <label class="lbl" for="prio">Priority category (rules are public, see below)</label>
+        <select class="sel" id="prio"><option value="">None</option><option>Senior citizen (60+)</option><option>Person with disability</option><option>Pregnant woman</option></select>
+        <p class="help">Not comfortable with phones? <button type="button" id="helpBtn">Ask for staff-assisted registration</button></p>
+        <p class="msg" id="helpMsg"></p>
+        <button class="btn" id="getToken" disabled>Get my token</button>
+      </div>
+
+      <div id="stepToken" class="token hidden">
+        <p class="sub">Your token number</p>
+        <div class="no" id="tokNo">A-016</div>
+        <div class="stat">
+          <b id="ahead">7 people ahead</b>
+          <span class="sub" style="display:block;margin:0">Estimated wait</span>
+          <span class="est" id="est">≈ 21 min</span>
+          <b id="counter">Counter 03 · Staff: S. Kumar</b>
+        </div>
+        <p class="serving">Now serving: <b id="serving">A-008</b></p>
+        <p class="msg" id="msg"></p>
+        <div class="alert hidden" id="alert" role="alert"></div>
+        <button class="btn alt" id="notify" aria-pressed="false">Notify me when near</button>
+        <button class="btn" id="advance">Simulate queue moving</button>
+        <button class="btn alt" id="reset">Start again</button>
+        <p class="small">Wait time is an approximate estimate, not a promise.</p>
+        <h3 style="margin-top:1rem;text-align:left;font-size:.95rem">Audit log</h3>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <h2>Public queues are often a black box</h2>
+    <p class="lead">People wait without knowing their position, likely waiting time, document requirements or service counter.</p>
+    <div class="cards c3">
+      <div class="card"><h3>No visibility</h3><p>Visitors cannot easily see how many people are ahead or whether the queue is moving.</p></div>
+      <div class="card k-lime"><h3>Unclear preparation</h3><p>Missing documents can force a second visit, extra travel and another long wait.</p></div>
+      <div class="card k-amber"><h3>Uncertain service</h3><p>People may not know which counter or staff member will handle their request.</p></div>
+    </div>
+    <div class="callout">
+      <small>Core problem statement</small>
+      <p>How might we make public-service queues transparent and fair, while helping every visitor arrive prepared and understand when and where they will be served?</p>
+    </div>
+    <p class="note">SDG 16: accessible and accountable institutions.</p>
+  </div>
+</section>
+
+<section id="effects">
+  <div class="wrap">
+    <h2>The cost of an unclear queue</h2>
+    <p class="lead">Small information gaps can create real inconvenience, especially for people with limited time or mobility.</p>
+    <div class="cards c4">
+      <div class="card"><h3>Time lost</h3><p>A visitor may spend hours waiting without knowing the likely time of service.</p></div>
+      <div class="card k-lime"><h3>Repeat visits</h3><p>A missing certificate or form may mean returning another day.</p></div>
+      <div class="card k-amber"><h3>Work and study</h3><p>Uncertain waiting can mean missed classes, wages or appointments.</p></div>
+      <div class="card k-coral"><h3>Fairness concerns</h3><p>Unclear rules can create confusion, disputes or a feeling of favouritism.</p></div>
+    </div>
+    <div class="callout">
+      <small>Example scenario</small>
+      <p>A student visits an office for a certificate, waits without an estimate, then discovers one document is missing. QueueFair aims to prevent that avoidable second trip.</p>
+    </div>
+    <p class="note">These are common possible effects. The prototype should be tested with real users before claiming measured improvements.</p>
+  </div>
+</section>
+
+<section id="solution">
+  <div class="wrap">
+    <h2>One clear journey, from service choice to service desk</h2>
+    <p class="lead">QueueFair combines a fair token process with useful information before and during a visit.</p>
+    <ol class="steps">
+      <li><h3>Select service</h3><p>Choose the process: certificate, bill payment, application, enquiry, etc.</p></li>
+      <li><h3>Check documents</h3><p>See a service-specific checklist before joining the queue.</p></li>
+      <li><h3>Get token</h3><p>Receive a digital token and see the number of people ahead.</p></li>
+      <li><h3>Track wait</h3><p>View an estimated wait time, updated as the queue moves.</p></li>
+      <li><h3>Go to counter</h3><p>See the assigned counter and staff, and a clear call notification.</p></li>
+    </ol>
+    <div class="rule"><b>Fairness rule.</b> Use a transparent token order, publish clear priority rules for legally eligible cases, and log changes. Never let the app secretly favour a visitor.</div>
+    <div class="rule"><b>Published priority rules (example for this prototype).</b> A real office would publish its own, based on local law.
+      <ol><li>Senior citizens (60+), people with disability and pregnant women are placed at most 3 people from the front.</li>
+      <li>Every priority placement is written to the audit log the visitor can see.</li>
+      <li>Staff cannot change token order without a logged reason.</li></ol></div>
+    <h3 style="margin-top:2.2rem">Key app features</h3>
+    <div class="cards c3">
+      <div class="card"><h3>Service selector</h3><p>Choose the process.</p></div>
+      <div class="card k-lime"><h3>Document checklist</h3><p>Know what to bring.</p></div>
+      <div class="card k-amber"><h3>Live queue</h3><p>Token, people ahead and status.</p></div>
+      <div class="card k-blue"><h3>Wait estimate</h3><p>Approximate time, not a promise.</p></div>
+      <div class="card k-coral"><h3>Staff and counter</h3><p>Shown when the assignment is confirmed.</p></div>
+      <div class="card"><h3>Alerts</h3><p>Notified when your turn is approaching.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="benefits">
+  <div class="wrap">
+    <h2>Benefits for visitors and public offices</h2>
+    <p class="lead">The goal is not only to digitise the queue. It is to make the process easier to understand.</p>
+    <div class="cards c2">
+      <div class="card"><h3>For the public</h3><ul><li>Less uncertainty and unnecessary standing</li><li>Better preparation with document checklists</li><li>More control over time and travel</li></ul></div>
+      <div class="card k-lime"><h3>For staff</h3><ul><li>Clearer token order and fewer repeated questions</li><li>Easier visibility of pending requests</li><li>Better coordination across service counters</li></ul></div>
+      <div class="card k-amber"><h3>For fairness</h3><ul><li>Visible queue position and status</li><li>Consistent, published priority rules</li><li>Audit trail for token changes</li></ul></div>
+      <div class="card k-blue"><h3>For accessibility</h3><ul><li>Simple language and readable screens</li><li>Option for staff-assisted registration</li><li>Potential support for local languages</li></ul></div>
+    </div>
+    <div class="rule"><b>Design principle.</b> The app should support people who are not comfortable with smartphones, not exclude them.</div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <h2>A fair queue begins with clear information</h2>
+    <p class="lead">QueueFair is a practical, beginner-friendly prototype idea aligned with SDG 16.</p>
+    <div class="split">
+      <div class="card oneline"><h3>The idea in one line</h3>
+        <p>Know the process.<br>Know your token.<br>Know the wait.<br>Know what to bring.<br>Know where to go.</p>
+      </div>
+      <div class="card k-lime next"><h3>Next steps</h3>
+        <ul style="list-style:none;padding:0">
+          <li><b>1. Design</b> the screens.</li>
+          <li><b>2. Build</b> a working HTML/CSS/JS demo.</li>
+          <li><b>3. Test</b> the queue estimate and checklist.</li>
+          <li><b>4. Improve</b> using user feedback.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><strong>QueueFair</strong> · Fairness should be visible, not just promised. · SDG 16: Peace, Justice and Strong Institutions</div>
+</footer>
+
+<script>
+(function(){
+  var SVC={
+    "Certificate":{m:3,c:"Counter 03 \u00b7 Staff: S. Kumar",d:["ID proof","Application form","Address proof"]},
+    "Bill payment":{m:2,c:"Counter 01 \u00b7 Staff: A. Devi",d:["Bill or consumer number","Payment method (cash/card/UPI)","ID proof (if asked)"]},
+    "Application":{m:4,c:"Counter 02 \u00b7 Staff: R. Mohan",d:["ID proof","Completed application form","Supporting documents"]},
+    "Enquiry":{m:2,c:"Help desk \u00b7 Staff: P. Lakshmi",d:["ID proof (optional)","Notes about your question"]},
+    "Driving licence":{m:5,c:"Counter 05 \u00b7 Staff: V. Arun",d:["ID proof","Age proof","Address proof","Passport photos","Fee receipt"]}
+  };
+  var $=function(id){return document.getElementById(id)};
+  var chosen=null,ahead=7,num=16,serving=8,mins=3,notify=false,counter="";
+  var opts=document.querySelectorAll('.opt');
+  function pad(n){return 'A-'+('000'+n).slice(-3)}
+  function log(t){
+    var li=document.createElement('li'),tm=document.createElement('time');
+    tm.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    li.appendChild(tm);li.appendChild(document.createTextNode(t));$('log').appendChild(li);
+  }
+  function checkReady(){
+    var boxes=$('docs').querySelectorAll('input'),all=boxes.length>0;
+    boxes.forEach(function(b){if(!b.checked)all=false});
+    $('getToken').disabled=!chosen;
+    $('getToken').textContent=all?'Get my token':(chosen?'Get my token (checklist incomplete)':'Get my token');
+  }
+  opts.forEach(function(o){
+    o.addEventListener('click',function(){
+      chosen=o.dataset.s;
+      opts.forEach(function(x){x.setAttribute('aria-pressed',x===o?'true':'false')});
+      $('docs').innerHTML=SVC[chosen].d.map(function(d){return '<label><input type="checkbox"> '+d+'</label>'}).join('');
+      $('checklist').classList.remove('hidden');
+      $('docs').querySelectorAll('input').forEach(function(b){b.addEventListener('change',checkReady)});
+      checkReady();
+    });
+  });
+  $('helpBtn').addEventListener('click',function(){
+    $('helpMsg').textContent='Ask at the help desk. Staff can register you and give a printed token. No smartphone needed.';
+  });
+  function show(){
+    $('ahead').textContent=ahead+(ahead===1?' person ahead':' people ahead');
+    $('est').textContent=ahead===0?'Your turn':'\u2248 '+Math.round(ahead*mins)+' min';
+    $('serving').textContent=pad(serving);
+    $('msg').textContent=ahead===0?'Please go to your counter now.':(ahead<=2?'Almost your turn.':'');
+    var a=$('alert');
+    if(notify&&ahead<=2){
+      a.textContent=ahead===0?'It is your turn. Please go to '+counter+'.':'Your turn is near. Please go to the counter area.';
+      a.classList.remove('hidden');
+    }else a.classList.add('hidden');
+    $('advance').disabled=ahead===0;
+  }
+  $('getToken').addEventListener('click',function(){
+    var s=SVC[chosen],prio=$('prio').value,left=0;
+    $('docs').querySelectorAll('input').forEach(function(b){if(!b.checked)left++});
+    ahead=7;num=16;serving=8;notify=false;mins=s.m;counter=s.c;
+    $('log').innerHTML='';
+    log('Token '+pad(num)+' issued for '+chosen+', in order of arrival.');
+    if(prio){
+      if(ahead>3){log('Priority rule applied ('+prio+'): moved from 7 to 3 people ahead.');ahead=3}
+      else log('Priority category noted ('+prio+'); already within 3 places.');
+    }
+    if(left)log('Reminder: '+left+' document'+(left>1?'s':'')+' not ticked. Please bring them.');
+    $('tokNo').textContent=pad(num);
+    $('counter').textContent=counter;
+    $('notify').setAttribute('aria-pressed','false');$('notify').textContent='Notify me when near';
+    $('stepPick').classList.add('hidden');$('stepToken').classList.remove('hidden');
+    show();$('tokNo').setAttribute('tabindex','-1');$('tokNo').focus();
+  });
+  $('notify').addEventListener('click',function(){
+    notify=!notify;
+    this.setAttribute('aria-pressed',notify?'true':'false');
+    this.textContent=notify?'Alert is on (tap to turn off)':'Notify me when near';
+    log('Alert turned '+(notify?'on':'off')+'.');show();
+  });
+  $('advance').addEventListener('click',function(){
+    if(ahead>0){ahead--;serving++;log('Token '+pad(serving-1)+' served. Now serving '+pad(serving)+'.');show()}
+  });
+  $('reset').addEventListener('click',function(){
+    chosen=null;
+    opts.forEach(function(x){x.setAttribute('aria-pressed','false')});
+    $('checklist').classList.add('hidden');$('docs').innerHTML='';
+    $('prio').value='';$('helpMsg').textContent='';
+    $('stepToken').classList.add('hidden');$('stepPick').classList.remove('hidden');
+    checkReady();
+  });
+})();
+</script>
+</body>
+</html>
